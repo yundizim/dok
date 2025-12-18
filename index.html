@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>독립운동 + 암호</title>
+</head>
+<body>
+    <div class="container">
+        <h1>독립운동 신식 서신용 암호</h1>
+            <p>독립운동가들이 사용했던 암호로<br>친구들과 비밀 메시지를 주고받아보세요!</p>
+
+        <label>평문 입력</label><br>
+            <textarea id="plaintext" rows="4" cols="40" placeholder="암호화할 메시지를 입력하세요"></textarea>
+        <br><br>
+        <button onclick="encrypt()">🔒 암호화하기</button>
+        <h3>암호문</h3>
+        <div id="encrypted-output">여기에 암호문이 나타납니다</div>
+    </div>
+
+<script>
+    const consonants = {
+    'ㄱ':'1','ㄲ':'1 1','ㄴ':'2','ㄷ':'3','ㄸ':'3 3','ㄹ':'4','ㅁ':'5',
+    'ㅂ':'6','ㅃ':'6 6','ㅅ':'7','ㅆ':'7 7','ㅇ':'8',
+    'ㅈ':'9','ㅉ':'9 9','ㅊ':'10','ㅋ':'11','ㅌ':'12','ㅍ':'13','ㅎ':'14'
+    };
+
+    const vowels = {
+    'ㅏ':'15','ㅑ':'16','ㅓ':'17','ㅕ':'18','ㅗ':'19',
+    'ㅛ':'20','ㅜ':'21','ㅠ':'22','ㅡ':'23','ㅣ':'24'
+    };
+    const complexFinals = {
+        'ㄳ': ['ㄱ','ㅅ'], 'ㄵ': ['ㄴ','ㅈ'], 'ㄶ': ['ㄴ','ㅎ'], 'ㄺ': ['ㄹ','ㄱ'], 
+        'ㄻ': ['ㄹ','ㅁ'], 'ㄼ': ['ㄹ','ㅂ'], 'ㄽ': ['ㄹ','ㅅ'], 'ㄾ': ['ㄹ','ㅌ'], 
+        'ㄿ': ['ㄹ','ㅍ'], 'ㅀ': ['ㄹ','ㅎ'], 'ㅄ': ['ㅂ','ㅅ']
+    };
+
+    const GA_CODE = 44032;
+    const CHO_PERIOD = 588;
+    const JUNG_PERIOD = 28;
+
+    const CHO_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+    const JUNG_LIST = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+    const JONG_LIST = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+    function splitHangul(char) {
+    const code = char.charCodeAt(0) - GA_CODE;
+
+    if (code >= 0 && code <= 11171) {
+        return {
+            cho  : CHO_LIST[Math.floor(code / CHO_PERIOD)],
+            jung : JUNG_LIST[Math.floor((code % CHO_PERIOD) / JUNG_PERIOD)],
+            jong : JONG_LIST[code % JUNG_PERIOD]
+        };
+    }
+    return null;
+    }
+
+    function convertHangul(char, result) {
+        const p = splitHangul(char);
+        if (p) {
+            if (consonants[p.cho]) result.push(consonants[p.cho]);
+            if (vowels[p.jung]) result.push(vowels[p.jung]);
+            if (consonants[p.jong]) result.push(consonants[p.jong]);
+            if (complexFinals[p.jong]) {
+                for (let fc of complexFinals[p.jong]) {
+                    if (consonants[fc]) result.push(consonants[fc]);
+                }
+            }
+        } 
+    }
+
+    function encrypt() {
+        const input = document.getElementById("plaintext").value;
+
+        let result = [];
+
+        for (let char of input) {
+            convertHangul(char, result);
+        }
+
+        document.getElementById("encrypted-output").innerText =
+            result.join(" ");
+        }
+</script>
+</body>
+</html>
